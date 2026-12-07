@@ -9,8 +9,10 @@
     <ApplicationIcon>..\qwen4-basalt.ico</ApplicationIcon>
     <AssemblyName>BasaltDesk</AssemblyName>
     <Product>Basalt 本地模型控制台</Product>
+    <Version>1.1.0</Version>
   </PropertyGroup>
   <ItemGroup>
+    <EmbeddedResource Include="Strings.json" LogicalName="BasaltDesk.Strings.json"/>
     <EmbeddedResource Include="prepare_engine.py" LogicalName="BasaltDesk.prepare_engine.py"/>
   </ItemGroup>
 </Project>

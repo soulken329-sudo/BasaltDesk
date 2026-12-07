@@ -1,0 +1,974 @@
+{
+  "WindowTitle": {
+    "En": "Basalt · Local model console",
+    "Zh": "Basalt · 本地模型控制台"
+  },
+  "ConsoleSubtitle": {
+    "En": "Local model console",
+    "Zh": "本地模型控制台"
+  },
+  "Overview": {
+    "En": "Overview",
+    "Zh": "运行总览"
+  },
+  "Settings": {
+    "En": "Settings",
+    "Zh": "参数设置"
+  },
+  "Logs": {
+    "En": "Logs",
+    "Zh": "运行日志"
+  },
+  "Updates": {
+    "En": "Updates",
+    "Zh": "版本更新"
+  },
+  "CheckingService": {
+    "En": "Checking service…",
+    "Zh": "正在检查服务…"
+  },
+  "Checking": {
+    "En": "Checking",
+    "Zh": "检查中"
+  },
+  "StartService": {
+    "En": "Start service",
+    "Zh": "启动服务"
+  },
+  "LowMemoryStart": {
+    "En": "Start with less RAM",
+    "Zh": "仅本次低内存启动"
+  },
+  "LowMemoryTip": {
+    "En": "For this run, the engine sizes the expert cache to available RAM and reads the rest from SSD. Generation may take longer.",
+    "Zh": "本次由引擎按可用内存分配专家，其余从 SSD 读取，生成可能变慢。"
+  },
+  "UnloadModel": {
+    "En": "Unload model",
+    "Zh": "卸载模型"
+  },
+  "CopyEndpoint": {
+    "En": "Copy API URL",
+    "Zh": "复制 API 地址"
+  },
+  "ConfiguredContext": {
+    "En": "Configured context · tokens",
+    "Zh": "配置上下文 · tokens"
+  },
+  "ActiveQueued": {
+    "En": "Active / queued",
+    "Zh": "执行中 / 排队"
+  },
+  "GenerationSpeed": {
+    "En": "Last generation · tok/s",
+    "Zh": "上次生成 · tok/s"
+  },
+  "Uptime": {
+    "En": "Service uptime",
+    "Zh": "服务运行时长"
+  },
+  "Hardware": {
+    "En": "Hardware monitor",
+    "Zh": "硬件监测"
+  },
+  "WaitingMetrics": {
+    "En": "Waiting for metrics",
+    "Zh": "等待读数"
+  },
+  "GraphicsCard": {
+    "En": "Graphics card",
+    "Zh": "显卡"
+  },
+  "ReadingGpu": {
+    "En": "Reading NVIDIA GPU…",
+    "Zh": "正在读取 NVIDIA 显卡…"
+  },
+  "VramUsage": {
+    "En": "VRAM usage",
+    "Zh": "显存使用率"
+  },
+  "GpuPlaceholder": {
+    "En": "Load —     Temp —     Power —",
+    "Zh": "负载 —     温度 —     功耗 —"
+  },
+  "SystemMemory": {
+    "En": "System memory",
+    "Zh": "系统内存"
+  },
+  "PhysicalMemory": {
+    "En": "Windows physical memory",
+    "Zh": "Windows 物理内存"
+  },
+  "RamUsage": {
+    "En": "RAM usage",
+    "Zh": "内存使用率"
+  },
+  "RamPlaceholder": {
+    "En": "Available —     CPU —",
+    "Zh": "可用 —     CPU —"
+  },
+  "SettingsHelp": {
+    "En": "Saved settings apply the next time the service starts. Leave a field blank to use the engine default.",
+    "Zh": "保存后，下次启动服务时生效。数值留空时使用引擎默认值。"
+  },
+  "Generation": {
+    "En": "Context and generation",
+    "Zh": "上下文与生成"
+  },
+  "FitOutput": {
+    "En": "Fit output to the remaining context",
+    "Zh": "按剩余窗口缩减输出额度"
+  },
+  "Memory": {
+    "En": "Memory and unloading",
+    "Zh": "内存与回收"
+  },
+  "ConfigFile": {
+    "En": "Configuration file",
+    "Zh": "配置文件"
+  },
+  "Reload": {
+    "En": "Reload",
+    "Zh": "重新读取"
+  },
+  "SaveSettings": {
+    "En": "Save settings",
+    "Zh": "保存参数"
+  },
+  "FollowLog": {
+    "En": "Follow latest",
+    "Zh": "跟随最新"
+  },
+  "LogDescription": {
+    "En": "The latest 400 console and engine events",
+    "Zh": "最近 400 行控制台与引擎事件"
+  },
+  "LogContents": {
+    "En": "Service log contents",
+    "Zh": "运行日志内容"
+  },
+  "UpdateSchedule": {
+    "En": "Checks at startup and every 24 hours while open. Checks and downloads use the proxy below.",
+    "Zh": "打开控制台时自动检查，持续运行时每 24 小时再查一次。检查与下载都使用下方代理。"
+  },
+  "UpdateProxy": {
+    "En": "Update proxy",
+    "Zh": "更新代理"
+  },
+  "ProxyAddress": {
+    "En": "Update proxy address",
+    "Zh": "更新代理地址"
+  },
+  "ProxyHint": {
+    "En": "Supports HTTP, HTTPS and SOCKS5 proxies. Choose Save and check to use this address.",
+    "Zh": "支持 HTTP、HTTPS 和 SOCKS5 代理。编辑后点右侧按钮保存地址并检查。"
+  },
+  "SaveAndCheck": {
+    "En": "Save and check",
+    "Zh": "保存并检查"
+  },
+  "DownloadLimit": {
+    "En": "Download limit",
+    "Zh": "下载限速"
+  },
+  "SpeedName": {
+    "En": "Download limit in MB/s",
+    "Zh": "下载限速 MB/s"
+  },
+  "SpeedHint": {
+    "En": "Enter a decimal or 0 for unlimited. Press Enter or Apply limit to apply immediately.",
+    "Zh": "可输入小数，0 表示不限速。按回车或点应用，立即生效。"
+  },
+  "ApplyLimit": {
+    "En": "Apply limit",
+    "Zh": "应用限速"
+  },
+  "Engine": {
+    "En": "Basalt engine",
+    "Zh": "Basalt 引擎"
+  },
+  "AwaitGitHub": {
+    "En": "Waiting for the GitHub release",
+    "Zh": "等待 GitHub 版本信息"
+  },
+  "DownloadEngine": {
+    "En": "Download engine",
+    "Zh": "下载引擎"
+  },
+  "InstallEngine": {
+    "En": "Install engine",
+    "Zh": "安装引擎"
+  },
+  "ModelPackage": {
+    "En": "Qwen4 model package",
+    "Zh": "Qwen4 模型包"
+  },
+  "AwaitHuggingFace": {
+    "En": "Waiting for the Hugging Face revision",
+    "Zh": "等待 Hugging Face 版本信息"
+  },
+  "DownloadModel": {
+    "En": "Download model",
+    "Zh": "下载模型"
+  },
+  "Downloads": {
+    "En": "Downloads",
+    "Zh": "更新包下载"
+  },
+  "OpenDownloads": {
+    "En": "Open downloads",
+    "Zh": "打开下载目录"
+  },
+  "PackageHint": {
+    "En": "Install a verified engine package here. Model packages are saved in the downloads folder.",
+    "Zh": "引擎包通过校验后可一键安装。模型包单独保存在下载目录。"
+  },
+  "SelectPackage": {
+    "En": "Select a package to download",
+    "Zh": "等待选择更新包"
+  },
+  "DownloadProgress": {
+    "En": "Package download progress",
+    "Zh": "更新包下载进度"
+  },
+  "PauseDownload": {
+    "En": "Pause download",
+    "Zh": "暂停下载"
+  },
+  "AlreadyOpen": {
+    "En": "BasaltDesk is already open. Select it on the taskbar.",
+    "Zh": "本地模型控制台已打开，请在任务栏切换到 Basalt。"
+  },
+  "StatusHttp": {
+    "En": "The status endpoint returned HTTP {0}.",
+    "Zh": "状态接口返回 HTTP {0}。"
+  },
+  "WrongModel": {
+    "En": "The service on this port is running a different model.",
+    "Zh": "此端口的当前模型与本控制台不同。"
+  },
+  "StatusUnavailable": {
+    "En": "Could not read the status endpoint.",
+    "Zh": "无法读取状态接口。"
+  },
+  "BusyModel": {
+    "En": "A request is running or queued, or the model is changing state. Try again after it finishes.",
+    "Zh": "有请求正在执行、排队或模型正在切换，请结束后再试。"
+  },
+  "EngineHttp": {
+    "En": "The engine returned HTTP {0}.",
+    "Zh": "引擎返回 HTTP {0}。"
+  },
+  "EngineStatus": {
+    "En": "The engine reported status {0}.",
+    "Zh": "引擎返回状态 {0}。"
+  },
+  "InvalidLimit": {
+    "En": "Enter a nonnegative MB/s value with up to six decimal places. Enter 0 for unlimited.",
+    "Zh": "请输入非负的 MB/s 数值，最多保留六位小数。0 表示不限速。"
+  },
+  "InvalidPackage": {
+    "En": "Invalid Windows x64 engine release package.",
+    "Zh": "不是有效的 Windows x64 引擎发布包。"
+  },
+  "InvalidSource": {
+    "En": "Invalid engine release source or version.",
+    "Zh": "引擎发布来源或版本无效。"
+  },
+  "AlreadyInstalled": {
+    "En": "This engine version or a newer one is already installed.",
+    "Zh": "当前引擎已是这个版本或更新版本。"
+  },
+  "VerifyPackage": {
+    "En": "Verifying the downloaded engine…",
+    "Zh": "正在校验已下载的引擎包…"
+  },
+  "PackageHashMismatch": {
+    "En": "The package checksum differs from the official SHA-256. Move the damaged ZIP and download it again.",
+    "Zh": "安装包 SHA-256 与官方不一致，请移开损坏的 ZIP 后重新下载。"
+  },
+  "MissingPython": {
+    "En": "Could not find the current engine’s Python environment.",
+    "Zh": "找不到现用引擎的 Python 运行环境。"
+  },
+  "ExistingDirectory": {
+    "En": "The version directory already exists and its source could not be verified. Check this directory: ",
+    "Zh": "目标版本目录已存在且来源未确认，请先核对目录："
+  },
+  "ReparsePoint": {
+    "En": "The engine destination is a reparse point.",
+    "Zh": "引擎目标目录是重解析点。"
+  },
+  "Extracting": {
+    "En": "Extracting ",
+    "Zh": "正在解压 "
+  },
+  "MissingEntry": {
+    "En": "Missing from the package: ",
+    "Zh": "安装包缺少 "
+  },
+  "InvalidArchiveDirectory": {
+    "En": "Unexpected directory name in the release archive.",
+    "Zh": "安装包目录名不符。"
+  },
+  "InvalidArchivePath": {
+    "En": "The archive contains an invalid path.",
+    "Zh": "安装包包含无效路径。"
+  },
+  "OutsideDirectory": {
+    "En": "The install path falls outside the version directory.",
+    "Zh": "安装路径超出版本目录。"
+  },
+  "PreparingPython": {
+    "En": "Preparing an isolated Python environment and checking dependencies…",
+    "Zh": "正在准备独立的 Python 环境并检查服务依赖…"
+  },
+  "CannotStartPython": {
+    "En": "Could not start Python to prepare the environment.",
+    "Zh": "无法启动 Python 环境准备程序。"
+  },
+  "PythonFailed": {
+    "En": "Python setup failed: ",
+    "Zh": "Python 环境准备失败："
+  },
+  "VersionMismatch": {
+    "En": "The engine reported {0}; expected {1}.",
+    "Zh": "引擎报告 {0}，预期 {1}。"
+  },
+  "SelectionChanged": {
+    "En": "The selected engine changed during installation. Check for updates again.",
+    "Zh": "安装期间当前引擎已被其他程序切换，请重新检查。"
+  },
+  "SpeedReadFailed": {
+    "En": "Could not read the saved download limit. Using 20 MB/s.",
+    "Zh": "未能读取已保存的限速，当前使用 20 MB/s。"
+  },
+  "ProxyReadFailed": {
+    "En": "Could not read the saved proxy. Check the address and save it. ",
+    "Zh": "无法读取已保存的更新代理，请确认地址并点击保存。"
+  },
+  "Unlimited": {
+    "En": "Downloads are unlimited",
+    "Zh": "当前不限速"
+  },
+  "CurrentLimit": {
+    "En": "Current limit: {0} MB/s",
+    "Zh": "当前上限 {0} MB/s"
+  },
+  "LimitHelp": {
+    "En": "{0}. Use decimals or 0 for unlimited. Choose Apply limit or press Enter.",
+    "Zh": "{0}。可输入小数，0 为不限速，修改后点应用或按回车。"
+  },
+  "CheckingVia": {
+    "En": "Checking for updates through {0}…",
+    "Zh": "正通过 {0} 检查更新…"
+  },
+  "CheckingGitHub": {
+    "En": "Checking GitHub for a stable release…",
+    "Zh": "正在检查 GitHub 稳定版…"
+  },
+  "CheckingHF": {
+    "En": "Checking the Hugging Face model package…",
+    "Zh": "正在检查 Hugging Face 模型包…"
+  },
+  "UnknownVersion": {
+    "En": "Unknown version",
+    "Zh": "版本未知"
+  },
+  "UpdateCount": {
+    "En": "Updates · {0}",
+    "Zh": "版本更新 · {0}"
+  },
+  "CheckComplete": {
+    "En": "Check complete",
+    "Zh": "已完成检查"
+  },
+  "CheckPartial": {
+    "En": "Some sources could not be reached. Check your proxy and retry.",
+    "Zh": "部分来源未能检查，请确认代理后重试"
+  },
+  "NoReleaseInfo": {
+    "En": "Release information unavailable",
+    "Zh": "尚未取得版本信息"
+  },
+  "CheckFailed": {
+    "En": "Check failed · ",
+    "Zh": "检查失败 · "
+  },
+  "ProxyTimeout": {
+    "En": "Proxy connection or transfer timed out. Try again.",
+    "Zh": "代理连接或传输超时，请重试。"
+  },
+  "RemoteHttp": {
+    "En": "The source returned HTTP {0}. Check the proxy or try again later.",
+    "Zh": "远端返回 HTTP {0}，请检查代理或稍后重试。"
+  },
+  "ProxyUnreachable": {
+    "En": "Could not connect through the configured proxy. Check its address and status.",
+    "Zh": "无法通过指定代理连接，请检查代理地址和代理程序。"
+  },
+  "DownloadEngineSize": {
+    "En": "Download engine · {0}",
+    "Zh": "下载引擎 · {0}"
+  },
+  "DownloadModelSize": {
+    "En": "Download model · {0}",
+    "Zh": "下载模型 · {0}"
+  },
+  "Installing": {
+    "En": "Installing…",
+    "Zh": "正在安装…"
+  },
+  "InstallVersion": {
+    "En": "Install ",
+    "Zh": "安装 "
+  },
+  "InstallerBusy": {
+    "En": "The console and launcher will use the new engine after installation.",
+    "Zh": "安装成功后，控制台和启动脚本会使用新版引擎。"
+  },
+  "InstallerReady": {
+    "En": "Ready to install. The archive will be verified again. The previous engine will be kept.",
+    "Zh": "安装包已就绪。安装前会重新校验文件，并保留上一版引擎。"
+  },
+  "StopToInstall": {
+    "En": "Package ready. Stop the service before installing.",
+    "Zh": "安装包已就绪，请先停止模型服务再安装。"
+  },
+  "PackageMoved": {
+    "En": "The package was moved or its size changed. Download it again.",
+    "Zh": "安装包已移走或大小有变化，请重新下载引擎。"
+  },
+  "StopAndCheckConfig": {
+    "En": "Stop the model service and check the configuration first.",
+    "Zh": "请先停止模型服务，并确认配置可用。"
+  },
+  "InstallPortBusy": {
+    "En": "Port {0} is in use. Stop the service before installing.",
+    "Zh": "端口 {0} 正在使用，请先停止模型服务再安装。"
+  },
+  "InstalledVersion": {
+    "En": "Installed {0}. The next service start will use this version.",
+    "Zh": "已安装 {0}，下次启动服务即使用新版。"
+  },
+  "InstallFailed": {
+    "En": "Installation failed · ",
+    "Zh": "安装未完成 · "
+  },
+  "UnsavedProxy": {
+    "En": "The proxy address has changed. Choose Save and check first.",
+    "Zh": "代理地址已编辑，请先点击「保存并检查」。"
+  },
+  "DownloadVia": {
+    "En": "Downloading {1} through {0}…",
+    "Zh": "正通过 {0} 下载 {1}…"
+  },
+  "CheckingHash": {
+    "En": "{0}   ·   Verifying SHA-256…",
+    "Zh": "{0}   ·   正在校验 SHA-256…"
+  },
+  "DownloadVerified": {
+    "En": "Download complete. SHA-256 verified.",
+    "Zh": "下载完成，SHA-256 校验通过。"
+  },
+  "VerifiedPackage": {
+    "En": "Verified update package: ",
+    "Zh": "更新包已通过校验："
+  },
+  "DownloadPaused": {
+    "En": "Download paused. Choose Download again to resume.",
+    "Zh": "下载已暂停。再次点击下载按钮可继续。"
+  },
+  "DownloadFailed": {
+    "En": "Download failed · ",
+    "Zh": "下载未完成 · "
+  },
+  "Opened": {
+    "En": "Console opened.",
+    "Zh": "控制台已打开。"
+  },
+  "ReadConfigFailed": {
+    "En": "Could not read the configuration: ",
+    "Zh": "读取配置失败："
+  },
+  "DiscardReload": {
+    "En": "Discard unsaved changes and reload the settings?",
+    "Zh": "重新读取将放弃当前未保存的编辑，继续吗？"
+  },
+  "ReloadTitle": {
+    "En": "Reload settings",
+    "Zh": "重新读取参数"
+  },
+  "Reloaded": {
+    "En": "Settings loaded from disk.",
+    "Zh": "已读取磁盘上的参数。"
+  },
+  "Unsaved": {
+    "En": "There are unsaved changes.",
+    "Zh": "有未保存的修改。"
+  },
+  "SavedEvent": {
+    "En": "Settings saved. They apply on the next service start.",
+    "Zh": "参数已保存，下次启动服务时生效。"
+  },
+  "Saved": {
+    "En": "Saved. Changes apply on the next service start.",
+    "Zh": "已保存，下次启动服务时生效。"
+  },
+  "NoChanges": {
+    "En": "Settings already match the configuration file.",
+    "Zh": "当前参数已与配置文件一致。"
+  },
+  "ExitedUnexpectedly": {
+    "En": "The engine exited. See the logs for details.",
+    "Zh": "引擎进程已退出。请查看运行日志。"
+  },
+  "StartingService": {
+    "En": "Starting service…",
+    "Zh": "正在启动服务…"
+  },
+  "PortUsed": {
+    "En": "Port {0} is already in use.",
+    "Zh": "端口 {0} 已被占用。"
+  },
+  "StartingModel": {
+    "En": "Starting {0} on port {1}.",
+    "Zh": "启动 {0}，端口 {1}。"
+  },
+  "AdaptiveBudget": {
+    "En": " This run sizes the expert cache to available memory.",
+    "Zh": "本次按可用内存自动分配专家驻留预算。"
+  },
+  "Stopping": {
+    "En": "Stopping the service and releasing resources…",
+    "Zh": "正在停止服务并释放资源…"
+  },
+  "RequestsActive": {
+    "En": "Requests are running or queued. The service is still running. Stop it after the requests finish.",
+    "Zh": "有请求正在执行或排队。服务继续运行，请在请求结束后再停止。"
+  },
+  "ConfirmStop": {
+    "En": "The engine is starting or its status endpoint is unavailable. Stopping now could interrupt submitted requests. Continue?",
+    "Zh": "引擎尚未就绪或状态接口暂时无法响应。现在停止可能中断已经提交的请求。继续停止吗？"
+  },
+  "StopTitle": {
+    "En": "Stop this console’s service",
+    "Zh": "停止本应用启动的服务"
+  },
+  "StoppedChildren": {
+    "En": "The service and its child processes have exited.",
+    "Zh": "本应用启动的服务及其子进程已退出。"
+  },
+  "Stopped": {
+    "En": "Service stopped.",
+    "Zh": "服务已停止。"
+  },
+  "LoadingModel": {
+    "En": "Loading model…",
+    "Zh": "正在加载模型…"
+  },
+  "UnloadingModel": {
+    "En": "Unloading model and keeping the API online…",
+    "Zh": "正在释放模型，保留 API 监听…"
+  },
+  "ExternalPort": {
+    "En": "This console does not own the service listening on this port.",
+    "Zh": "该端口不属于本应用启动的服务。"
+  },
+  "Loaded": {
+    "En": "Model loaded.",
+    "Zh": "模型已载入。"
+  },
+  "UnloadedEvent": {
+    "En": "Model unloaded. The API is still listening.",
+    "Zh": "模型已卸载，API 继续监听。"
+  },
+  "Copied": {
+    "En": "API URL copied.",
+    "Zh": "API 地址已复制。"
+  },
+  "ClipboardBusy": {
+    "En": "The clipboard is busy. Try again.",
+    "Zh": "剪贴板被占用，请稍后再试。"
+  },
+  "Offline": {
+    "En": "Offline",
+    "Zh": "未启动"
+  },
+  "Starting": {
+    "En": "Starting",
+    "Zh": "启动中"
+  },
+  "LoadingPercent": {
+    "En": "Loading {0:0}%",
+    "Zh": "加载 {0:0}%"
+  },
+  "Loading": {
+    "En": "Loading",
+    "Zh": "加载中"
+  },
+  "Ready": {
+    "En": "Ready",
+    "Zh": "就绪"
+  },
+  "Working": {
+    "En": "Generating",
+    "Zh": "推理中"
+  },
+  "Unloaded": {
+    "En": "Unloaded",
+    "Zh": "已卸载"
+  },
+  "Sleeping": {
+    "En": "Sleeping",
+    "Zh": "休眠中"
+  },
+  "PortConflict": {
+    "En": "Port in use",
+    "Zh": "端口占用"
+  },
+  "StartupError": {
+    "En": "Startup failed",
+    "Zh": "启动异常"
+  },
+  "UnknownStatus": {
+    "En": "Unknown",
+    "Zh": "状态未知"
+  },
+  "InvalidConfig": {
+    "En": "Configuration error",
+    "Zh": "配置异常"
+  },
+  "AdaptiveOwner": {
+    "En": "Low-memory mode · automatic expert cache",
+    "Zh": "本次低内存启动 · 自动分配专家驻留内存"
+  },
+  "Managed": {
+    "En": "Managed by BasaltDesk",
+    "Zh": "由本应用管理"
+  },
+  "External": {
+    "En": "External service · monitoring only",
+    "Zh": "外部服务 · 只读监测"
+  },
+  "PortOccupied": {
+    "En": "Listening port is in use",
+    "Zh": "监听端口已被占用"
+  },
+  "LocalService": {
+    "En": "Local service",
+    "Zh": "本机服务"
+  },
+  "StopService": {
+    "En": "Stop service",
+    "Zh": "停止服务"
+  },
+  "ExternalRunning": {
+    "En": "External service running",
+    "Zh": "外部服务运行中"
+  },
+  "LoadModel": {
+    "En": "Load model",
+    "Zh": "载入模型"
+  },
+  "LiveContext": {
+    "En": "Active context · tokens",
+    "Zh": "实际上下文 · tokens"
+  },
+  "OfflineHint": {
+    "En": "Start the service to connect OpenCode through the local API.",
+    "Zh": "启动后，OpenCode 即可通过本机 API 使用模型。"
+  },
+  "LoadingHint": {
+    "En": "The engine is preparing the model. Progress comes from the local service.",
+    "Zh": "引擎正在准备模型，加载进度取自本机服务。"
+  },
+  "ReadyHint": {
+    "En": "Service ready. Waiting for a request.",
+    "Zh": "服务就绪，等待客户端请求。"
+  },
+  "WorkingHint": {
+    "En": "The model is processing a request.",
+    "Zh": "模型正在处理客户端请求。"
+  },
+  "UnloadedHint": {
+    "En": "Model unloaded. The API will reload it on the next request.",
+    "Zh": "模型已释放，API 继续监听。下次请求会重新加载。"
+  },
+  "SleepingHint": {
+    "En": "The model is sleeping.",
+    "Zh": "模型已休眠。"
+  },
+  "ConflictHint": {
+    "En": "Another service is using this port.",
+    "Zh": "端口已被其他服务占用。"
+  },
+  "FailureHint": {
+    "En": "See the logs for the engine error.",
+    "Zh": "请在运行日志中查看引擎错误。"
+  },
+  "UnknownHint": {
+    "En": "Service status is temporarily unavailable.",
+    "Zh": "暂时无法读取服务状态。"
+  },
+  "SampleTime": {
+    "En": "Sampled at {0:HH:mm:ss}",
+    "Zh": "采样于 {0:HH:mm:ss}"
+  },
+  "NoGpuMetrics": {
+    "En": "NVIDIA GPU metrics unavailable",
+    "Zh": "未取得 NVIDIA 显卡读数"
+  },
+  "GpuMetrics": {
+    "En": "Load {0}     Temp {1}     Power {2}",
+    "Zh": "负载 {0}     温度 {1}     功耗 {2}"
+  },
+  "RamMetrics": {
+    "En": "Available {0}     CPU {1}",
+    "Zh": "可用 {0}     CPU {1}"
+  },
+  "BelowReserve": {
+    "En": "     Below memory reserve",
+    "Zh": "     低于内存预留"
+  },
+  "SampleFailed": {
+    "En": "Sampling failed · ",
+    "Zh": "采样失败 · "
+  },
+  "ConsoleEvent": {
+    "En": "{0:HH:mm:ss}   Console   {1}",
+    "Zh": "{0:HH:mm:ss}   控制台   {1}"
+  },
+  "BudgetExceeded": {
+    "En": "At load time, {0} GiB was free. The expert cache can use {1} GiB; it is configured for {2} GiB.",
+    "Zh": "加载时可用内存 {0} GiB，当前可给专家的上限为 {1} GiB，设置值为 {2} GiB。"
+  },
+  "BudgetRetry": {
+    "En": " Free memory and try again, or use low-memory mode for this run.",
+    "Zh": " 可释放内存后重试，或仅本次按可用内存自动分配。"
+  },
+  "OperationActive": {
+    "En": "An operation is in progress. Wait for it to finish before closing.",
+    "Zh": "当前操作正在进行，请完成后再关闭。"
+  },
+  "DiscardClose": {
+    "En": "Discard unsaved settings and close the console?",
+    "Zh": "有未保存的参数，放弃编辑并关闭吗？"
+  },
+  "CloseTitle": {
+    "En": "Close console",
+    "Zh": "关闭控制台"
+  },
+  "InvalidVersion": {
+    "En": "The active engine version record is invalid.",
+    "Zh": "当前引擎版本记录无效。"
+  },
+  "ContextWindow": {
+    "En": "Context window",
+    "Zh": "上下文窗口"
+  },
+  "ThinkingBudget": {
+    "En": "Default thinking budget",
+    "Zh": "默认思考预算"
+  },
+  "MaxRequests": {
+    "En": "Max concurrent requests",
+    "Zh": "并发请求上限"
+  },
+  "CountUnit": {
+    "En": "requests",
+    "Zh": "个"
+  },
+  "ExpertMemory": {
+    "En": "Expert cache in RAM",
+    "Zh": "专家驻留内存"
+  },
+  "RamReserve": {
+    "En": "System RAM reserve",
+    "Zh": "系统内存预留"
+  },
+  "VramReserve": {
+    "En": "GPU memory reserve",
+    "Zh": "显存预留"
+  },
+  "IdleUnload": {
+    "En": "Idle unload delay",
+    "Zh": "空闲卸载时间"
+  },
+  "Seconds": {
+    "En": "sec",
+    "Zh": "秒"
+  },
+  "LoopbackOnly": {
+    "En": "This console connects to loopback addresses only. Check server.host.",
+    "Zh": "此控制台只连接本机监听地址，请检查 server.host。"
+  },
+  "MissingModelPath": {
+    "En": "The configuration is missing the model path.",
+    "Zh": "配置缺少模型文件路径。"
+  },
+  "MissingAlias": {
+    "En": "The configuration does not contain the model {0}.",
+    "Zh": "配置中找不到模型 {0}。"
+  },
+  "EmptyConfig": {
+    "En": "The configuration file is empty.",
+    "Zh": "配置文件为空。"
+  },
+  "InvalidRange": {
+    "En": "{0} requires a {3} from {1:N0} to {2:N0}.",
+    "Zh": "{0}需要填入 {1:N0} 至 {2:N0} 之间的{3}。"
+  },
+  "InvalidBudget": {
+    "En": "Enter an expert cache size above 0 GiB, or leave it blank for automatic sizing.",
+    "Zh": "专家驻留内存需要大于 0 GiB，留空可按可用内存自动分配。"
+  },
+  "ConfigChanged": {
+    "En": "Another program changed the configuration. Reload it before editing.",
+    "Zh": "配置文件已被其他程序修改。请重新读取，然后再编辑。"
+  },
+  "EnterProxy": {
+    "En": "Enter a proxy address such as http://127.0.0.1:7897.",
+    "Zh": "请输入代理地址，例如 http://127.0.0.1:7897。"
+  },
+  "CannotReadVersion": {
+    "En": "Could not read the installed engine version.",
+    "Zh": "无法读取本机引擎版本。"
+  },
+  "UnrecognizedVersion": {
+    "En": "The engine did not report a recognized version number.",
+    "Zh": "本机引擎没有报告可比较的版本号。"
+  },
+  "NoChecksum": {
+    "En": "The publisher did not provide the file size and SHA-256.",
+    "Zh": "发布方未提供完整的文件大小和 SHA-256。"
+  },
+  "InvalidStableTag": {
+    "En": "GitHub did not return a recognized stable release.",
+    "Zh": "GitHub 未返回可识别的稳定版本。"
+  },
+  "EngineVersions": {
+    "En": "Installed {0}   /   Stable {1}",
+    "Zh": "本机 {0}   /   官方稳定版 {1}"
+  },
+  "UpToDate": {
+    "En": "   ·   Up to date",
+    "Zh": "   ·   已是最新版"
+  },
+  "LocalNewer": {
+    "En": "   ·   Local version is newer",
+    "Zh": "   ·   本机版本较新"
+  },
+  "NoWindowsBuild": {
+    "En": "   ·   No Windows x64 package",
+    "Zh": "   ·   尚无 Windows x64 包"
+  },
+  "UpdateAvailable": {
+    "En": "   ·   Update available",
+    "Zh": "   ·   有更新"
+  },
+  "Available": {
+    "En": "   ·   Available",
+    "Zh": "   ·   可下载"
+  },
+  "InvalidRevision": {
+    "En": "Invalid Hugging Face revision.",
+    "Zh": "Hugging Face 修订号无效。"
+  },
+  "OfficialRevision": {
+    "En": "Official revision {0}   ·   {1}",
+    "Zh": "官方修订 {0}   ·   {1}"
+  },
+  "CannotReadModelConfig": {
+    "En": "   ·   Model configuration unavailable",
+    "Zh": "   ·   当前模型配置无法读取"
+  },
+  "MissingLocalModel": {
+    "En": "   ·   Local model missing",
+    "Zh": "   ·   未找到本地模型"
+  },
+  "ModelHeaderUnavailable": {
+    "En": "The source did not return the requested model header.",
+    "Zh": "下载源未返回指定的模型版本头。"
+  },
+  "InvalidHeader": {
+    "En": "Invalid official model header.",
+    "Zh": "官方模型头无效。"
+  },
+  "ModelMatches": {
+    "En": "   ·   Local model matches",
+    "Zh": "   ·   本地模型版本一致"
+  },
+  "ModelDiffers": {
+    "En": "   ·   Differs from local model",
+    "Zh": "   ·   与本地包不同"
+  },
+  "BadExistingFile": {
+    "En": "A file with the same name failed verification. Move it and retry.",
+    "Zh": "下载目录里的同名文件未通过校验，请移开该文件后重试。"
+  },
+  "RangeMismatch": {
+    "En": "The resume range does not match the official file.",
+    "Zh": "下载源返回的续传区间与官方文件不一致。"
+  },
+  "NoFile": {
+    "En": "The source did not return a file.",
+    "Zh": "下载源未返回文件。"
+  },
+  "SizeMismatch": {
+    "En": "The response size differs from the published file size.",
+    "Zh": "响应大小与发布文件不符。"
+  },
+  "DiskFull": {
+    "En": "Insufficient disk space for this download.",
+    "Zh": "下载磁盘的可用空间不足。"
+  },
+  "ResponseTooLarge": {
+    "En": "The response exceeds the published file size.",
+    "Zh": "响应超过发布文件大小。"
+  },
+  "EarlyEnd": {
+    "En": "The download ended early. Resume it to continue.",
+    "Zh": "下载提前结束，可继续下载。"
+  },
+  "ChecksumFailed": {
+    "En": "SHA-256 verification failed. Download again to start over.",
+    "Zh": "SHA-256 校验失败，再次下载将从头开始。"
+  },
+  "EngineNotFound": {
+    "En": "Basalt engine not found.",
+    "Zh": "找不到 Basalt 引擎。"
+  },
+  "ModelNotFound": {
+    "En": "Model file not found.",
+    "Zh": "找不到模型文件。"
+  },
+  "StillExiting": {
+    "En": "The engine is still exiting. Try again shortly.",
+    "Zh": "引擎仍在退出，请稍后重试。"
+  },
+  "CannotReadPort": {
+    "En": "Could not read the local listening port.",
+    "Zh": "无法读取本机监听端口。"
+  },
+  "Unknown": {
+    "En": "unknown",
+    "Zh": "未知"
+  },
+  "Number": {
+    "En": "number",
+    "Zh": "数值"
+  },
+  "Integer": {
+    "En": "whole number",
+    "Zh": "整数"
+  },
+  "LanguageName": {
+    "En": "Switch to Chinese",
+    "Zh": "切换到英语"
+  },
+  "LimitUnchanged": {
+    "En": " Current limit: {0} MB/s.",
+    "Zh": " 当前上限仍为 {0} MB/s。"
+  }
+}

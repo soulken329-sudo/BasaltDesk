@@ -19,8 +19,8 @@ internal sealed class ServiceJob : IDisposable
     {
         string engineDir = ModelConfig.EngineDir;
         string engine = Path.Combine(ModelConfig.Root, engineDir, "bin", "basalt.exe");
-        if (!File.Exists(engine)) throw new FileNotFoundException("找不到 Basalt 引擎。", engine);
-        if (!File.Exists(config.ModelPath)) throw new FileNotFoundException("找不到模型文件。", config.ModelPath);
+        if (!File.Exists(engine)) throw new FileNotFoundException(T("EngineNotFound"), engine);
+        if (!File.Exists(config.ModelPath)) throw new FileNotFoundException(T("ModelNotFound"), config.ModelPath);
         var runtime = Directory.CreateDirectory(Path.Combine(ModelConfig.Root, "runtime")).FullName;
         Directory.CreateDirectory(Path.GetDirectoryName(ModelConfig.BootLog)!);
         string venv = Path.Combine(ModelConfig.Root, engineDir, ".venv");
@@ -85,7 +85,7 @@ internal sealed class ServiceJob : IDisposable
     {
         if (!TerminateJobObject(job, 0)) throw new Win32Exception();
         for (int i = 0; i < 100 && Alive; i++) await Task.Delay(100);
-        if (Alive) throw new IOException("引擎仍在退出，请稍后重试。");
+        if (Alive) throw new IOException(T("StillExiting"));
     }
     public void Dispose()
     {
@@ -157,7 +157,7 @@ internal static class LocalPort
             }
             finally { Marshal.FreeHGlobal(table); }
         }
-        throw new IOException("无法读取本机监听端口。");
+        throw new IOException(T("CannotReadPort"));
     }
     [DllImport("iphlpapi", SetLastError=true)] private static extern uint GetExtendedTcpTable(IntPtr table, ref int size, bool sort, int family, int tableClass, uint reserved);
 }

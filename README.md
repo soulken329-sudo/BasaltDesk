@@ -1,27 +1,33 @@
 # BasaltDesk
 
-在 Windows 上启动和停止 Basalt 本地推理服务，查看模型加载进度、活动请求、日志、显存和系统内存。这个社区桌面控制台使用 WPF / .NET 10，配有中文深色界面，目前针对 **Qwen4-35B-A3B NVFP4**。
+English · [简体中文](README.zh-CN.md)
 
-## 下载与运行
+BasaltDesk is a Windows desktop console for running Qwen4-35B-A3B NVFP4 with the Basalt inference engine. Start a local API, watch model loading and generation, and monitor GPU memory, system RAM, temperature, and power in one window.
 
-1. 安装 Windows x64 版 [.NET 10 桌面运行时](https://dotnet.microsoft.com/download/dotnet/10.0)，选择 **.NET Desktop Runtime**。
-2. 从 [Releases](https://github.com/soulken329-sudo/BasaltDesk/releases/latest) 下载 Windows x64 ZIP 并解压。
-3. 已有 Basalt 模型目录的用户可把 `BasaltDesk.exe` 放到 `basalt_config.json` 旁。模型目录须符合下方结构。也可通过以下 PowerShell 命令指定目录，再从解压位置启动应用。
+![BasaltDesk Overview showing the Qwen4 model, service controls, context window, GPU metrics, and system memory](docs/images/overview-en.png)
+
+The interface opens in **English** by default. Select **中文** in the top-right corner to switch to Simplified Chinese, or **English** to switch back. Your choice takes effect immediately and is remembered for your Windows account.
+
+## Run on Windows
+
+1. Install the [.NET 10 Desktop Runtime for Windows x64](https://dotnet.microsoft.com/download/dotnet/10.0).
+2. Download and extract the Windows x64 ZIP from the [latest release](https://github.com/soulken329-sudo/BasaltDesk/releases/latest).
+3. If your Basalt installation follows the layout below, place `BasaltDesk.exe` next to `basalt_config.json` and open it. To keep the console in another folder, start it from PowerShell with the model directory set explicitly.
 
 ```powershell
 $env:BASALTDESK_HOME = 'D:\Basalt'
 .\BasaltDesk.exe
 ```
 
-4. 在「运行总览」点击「启动服务」。示例配置提供 OpenAI 兼容接口 `http://127.0.0.1:8094/v1`，模型 ID 为 `qwen4-35b-a3b`。同一时间由一个入口管理服务；前台请求完成后即可用「停止服务」释放资源。
+4. On **Overview**, select **Start service**. The example configuration serves an OpenAI-compatible API at `http://127.0.0.1:8094/v1` with model ID `qwen4-35b-a3b`. Use **Copy API URL** to connect a client such as OpenCode. Once requests finish, select **Stop service** to release the model's resources. A service started elsewhere appears in monitoring mode.
 
-## 首次准备模型
+## Prepare a first installation
 
-应用使用本机已有的 Basalt 引擎、Python 环境和模型权重。下面以引擎 v0.7.1 为例。
+BasaltDesk uses a local engine, its Python environment, and model weights. The example below uses Basalt v0.7.1.
 
-1. 按 Basalt 的 Windows 预编译包要求准备兼容的 NVIDIA GPU、驱动、CUDA 13 运行库和 Python 3.12 或更高版本。[平台要求](https://github.com/jesdga95/basalt/blob/v0.7.1/docs/platforms.md)
-2. 从[官方引擎发布页](https://github.com/jesdga95/basalt/releases)下载 Windows x64 ZIP，将其版本目录解压到模型根目录的 `engine` 下。从[模型主页](https://huggingface.co/jesdga/Qwen4-35B-A3B-Basalt)下载 `Qwen4-35B-A3B-NVFP4.basalt`，放入 `models`。
-3. 在模型根目录打开 PowerShell，为这个版本创建服务环境，并记录版本号。
+1. Check the engine's Windows requirements, including a compatible NVIDIA GPU and driver, CUDA 13 runtime libraries, and Python 3.12 or later. [Basalt platform guide](https://github.com/jesdga95/basalt/blob/v0.7.1/docs/platforms.md)
+2. Download the Windows x64 engine archive and extract its version directory under `engine\`. Download `Qwen4-35B-A3B-NVFP4.basalt` into `models\`. [Engine releases](https://github.com/jesdga95/basalt/releases) · [Model weights](https://huggingface.co/jesdga/Qwen4-35B-A3B-Basalt)
+3. From the model directory, create the version's Python environment and select the engine.
 
 ```powershell
 $tag = 'v0.7.1'
@@ -31,7 +37,7 @@ py -3.12 -m venv "$engine\.venv"
 Set-Content -LiteralPath '.\engine\active-version.txt' -Value $tag -Encoding ascii
 ```
 
-4. 首次配置时，将 `examples\basalt_config.json` 复制到模型根目录。已有配置可继续使用。示例取自 RTX 5080 16 GB 显存、32 GB 系统内存的实测配置，窗口为 196,608 tokens，系统内存预留为 5 GiB。在这种配置上，v0.7.1 实测完成过 131,178 tokens 输入。可用窗口和加载能力取决于模型版本、硬件和启动时的可用内存。
+4. For a new installation, copy [the example configuration](examples/basalt_config.json) into the model directory. It was tested with an RTX 5080 (16 GB VRAM) and 32 GB system RAM. The example sets a 196,608-token context and reserves 5 GiB of system RAM. Basalt v0.7.1 completed a 131,178-token input on this setup. Available memory at startup and the model version affect the usable context.
 
 ```text
 Basalt/
@@ -43,22 +49,22 @@ Basalt/
     .venv/Scripts/python.exe
 ```
 
-## 更新与设置
+## Settings and updates
 
-- 在「版本更新」填写本机 HTTP(S) 代理，点击「保存并检查」。检查与下载都通过此代理进行，预填值是 `http://127.0.0.1:7897`。下载限速单位为 MB/s，默认 20，可输入小数，0 表示不限速。
-- 新版引擎下载完毕后，先停止服务，再点「安装 v…」。安装器核验官方 SHA-256、准备独立运行环境并核对引擎版本，成功后才切换。旧引擎目录保留，模型文件可以继续使用。
-- 在参数页调整上下文、思考预算、内存预留等设置，保存后重启服务生效。请求中显式指定的思考参数由引擎处理。
+- **Settings** controls the context window, thinking budget, memory reserves, and idle unload delay. Save the settings and restart the service to apply them. Clients can supply thinking parameters per request.
+- **Updates** checks for engine and model updates at startup and every 24 hours while the app remains open. Set your HTTP, HTTPS, or SOCKS5 proxy and select **Save and check**. The initial proxy is `http://127.0.0.1:7897`. Downloads default to 20 MB/s. Enter a decimal value to change the limit or 0 for unlimited.
+- After an engine download completes, stop the service and select **Install**. BasaltDesk verifies the archive against the publisher's SHA-256, prepares the Python environment, and checks the installed engine version before switching. The previous engine directory stays available. Model packages download separately.
 
-## 从源码构建
+## Build from source
 
-在 Windows x64 上安装 .NET 10 SDK，从仓库根目录执行以下命令。
+Install the .NET 10 SDK on Windows x64 and run this command from the repository root.
 
 ```powershell
 dotnet publish .\desktop\BasaltDesk.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:DebugType=None -o .\artifacts\publish
 ```
 
-可执行文件在 `artifacts\publish\BasaltDesk.exe`。`desktop\` 包含完整应用源码和引擎安装助手。要重新生成项目图标，可安装 Pillow 后运行 `python tools\make_icon.py`。
+The executable is written to `artifacts\publish\BasaltDesk.exe`. Application source, translations, and the engine installer are under [desktop](desktop/). To regenerate the icon, install Pillow and run `python tools\make_icon.py`.
 
-## 许可证
+## License
 
-BasaltDesk 的源码及原创图标采用 [MIT 许可证](LICENSE)。Basalt 引擎、模型权重和各自运行依赖由上游单独发布，使用时适用各自的许可。[Basalt 引擎](https://github.com/jesdga95/basalt) · [模型主页](https://huggingface.co/jesdga/Qwen4-35B-A3B-Basalt)
+BasaltDesk and its original icon use the [MIT license](LICENSE). The Basalt engine, model weights, and their runtime dependencies are distributed separately under their respective licenses. [Basalt](https://github.com/jesdga95/basalt) · [Model card](https://huggingface.co/jesdga/Qwen4-35B-A3B-Basalt)

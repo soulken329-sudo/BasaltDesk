@@ -9,10 +9,11 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        UiLanguage.Initialize();
         instance = new Mutex(false, @"Local\Qwen4-Basalt-Desktop-8094", out bool first);
         if (!first)
         {
-            MessageBox.Show("本地模型控制台已打开，请在任务栏切换到 Basalt。", "Basalt");
+            MessageBox.Show(T("AlreadyOpen"), "Basalt");
             Shutdown();
             return;
         }

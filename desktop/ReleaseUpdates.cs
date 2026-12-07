@@ -15,7 +15,7 @@ internal sealed record ReleasePackage(string Name, string Url, long Size, string
     internal string DisplaySize => Size >= 1L << 30 ? $"{Size / 1073741824d:F1} GiB" : $"{Size / 1048576d:F1} MiB";
 }
 
-internal sealed record UpdateItem(string Text, ReleasePackage? Download = null);
+internal sealed record UpdateItem(Caption Text, ReleasePackage? Download = null);
 internal sealed record TransferProgress(long Bytes, long Total, bool Verifying = false, double? SpeedMBps = null);
 
 internal sealed class ReleaseUpdates : IDisposable
@@ -34,7 +34,7 @@ internal sealed class ReleaseUpdates : IDisposable
         if (!Uri.TryCreate(address.Trim(), UriKind.Absolute, out var proxy) ||
             proxy.Scheme is not ("http" or "https" or "socks5") || proxy.Host.Length == 0 ||
             proxy.AbsolutePath != "/" || proxy.UserInfo.Length != 0 || proxy.Query.Length != 0 || proxy.Fragment.Length != 0)
-            throw new ArgumentException("请输入代理地址，例如 http://127.0.0.1:7897。");
+            throw new ArgumentException(T("EnterProxy"));
         // An explicit proxy also covers all HTTPS redirects to the release and model CDNs.
         client = new HttpClient(new SocketsHttpHandler {
             UseProxy = true, Proxy = new WebProxy(proxy, false), UseCookies = false,
@@ -54,7 +54,7 @@ internal sealed class ReleaseUpdates : IDisposable
         var info = new ProcessStartInfo(exe, "--version") {
             UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true
         };
-        using var process = Process.Start(info) ?? throw new IOException("无法读取本机引擎版本。");
+        using var process = Process.Start(info) ?? throw new IOException(T("CannotReadVersion"));
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(ct);
         deadline.CancelAfter(TimeSpan.FromSeconds(8));
         try
@@ -64,7 +64,7 @@ internal sealed class ReleaseUpdates : IDisposable
             await Task.WhenAll(stdout, stderr, process.WaitForExitAsync(deadline.Token));
             var version = ((await stdout) + " " + (await stderr)).Trim();
             if (process.ExitCode != 0 || !Version.TryParse(version.TrimStart('v'), out _))
-                throw new InvalidDataException("本机引擎没有报告可比较的版本号。");
+                throw new InvalidDataException(T("UnrecognizedVersion"));
             return version;
         }
         finally { if (!process.HasExited) process.Kill(); }
@@ -79,7 +79,7 @@ internal sealed class ReleaseUpdates : IDisposable
     private static ReleasePackage Package(string name, string url, long size, string? digest)
     {
         if (size < 1 || digest == null || !Regex.IsMatch(digest, "^[0-9a-fA-F]{64}$"))
-            throw new InvalidDataException("发布方未提供完整的文件大小和 SHA-256。");
+            throw new InvalidDataException(T("NoChecksum"));
         return new(name, url, size, digest.ToLowerInvariant());
     }
 
@@ -90,16 +90,16 @@ internal sealed class ReleaseUpdates : IDisposable
         string tag = root.GetProperty("tag_name").GetString() ?? "";
         if (root.GetProperty("prerelease").GetBoolean() || root.GetProperty("draft").GetBoolean() ||
             !Version.TryParse(tag.TrimStart('v'), out var remote) || tag != "v" + remote)
-            throw new InvalidDataException("GitHub 未返回可识别的稳定版本。");
+            throw new InvalidDataException(T("InvalidStableTag"));
         bool known = Version.TryParse(installed?.TrimStart('v'), out var local);
-        string versions = $"本机 {installed ?? "未知"}   /   官方稳定版 {tag}";
-        if (known && local >= remote) return new(versions + (local == remote ? "   ·   已是最新版" : "   ·   本机版本较新"));
+        Caption versions = T("EngineVersions", installed is { } knownVersion ? (Caption)knownVersion : T("Unknown"), tag);
+        if (known && local >= remote) return new(versions + (local == remote ? T("UpToDate") : T("LocalNewer")));
         string name = $"basalt-{tag}-windows-x64.zip";
         var asset = root.GetProperty("assets").EnumerateArray().FirstOrDefault(a => a.GetProperty("name").GetString() == name);
-        if (asset.ValueKind == JsonValueKind.Undefined) return new(versions + "   ·   尚无 Windows x64 包");
+        if (asset.ValueKind == JsonValueKind.Undefined) return new(versions + T("NoWindowsBuild"));
         var item = Package(name, $"https://github.com/{Repo}/releases/download/{tag}/{name}",
             asset.GetProperty("size").GetInt64(), asset.GetProperty("digest").GetString()?.Replace("sha256:", ""));
-        return new(versions + (known ? "   ·   有更新" : "   ·   可下载"), item);
+        return new(versions + (known ? T("UpdateAvailable") : T("Available")), item);
     }
 
     internal async Task<UpdateItem> ModelAsync(string? path, CancellationToken ct)
@@ -107,13 +107,13 @@ internal sealed class ReleaseUpdates : IDisposable
         using var json = await MetadataAsync($"https://huggingface.co/api/models/{ModelRepo}?blobs=true", ct);
         var root = json.RootElement;
         var rev = root.GetProperty("sha").GetString() ?? "";
-        if (!Regex.IsMatch(rev, "^[0-9a-f]{40}$")) throw new InvalidDataException("Hugging Face 修订号无效。");
+        if (!Regex.IsMatch(rev, "^[0-9a-f]{40}$")) throw new InvalidDataException(T("InvalidRevision"));
         var asset = root.GetProperty("siblings").EnumerateArray().First(a => a.GetProperty("rfilename").GetString() == ModelName);
         var item = Package(ModelName, $"https://huggingface.co/{ModelRepo}/resolve/{rev}/{ModelName}",
             asset.GetProperty("size").GetInt64(), asset.GetProperty("lfs").GetProperty("sha256").GetString());
-        string prefix = $"官方修订 {rev[..8]}   ·   {item.DisplaySize}";
-        if (path == null) return new(prefix + "   ·   当前模型配置无法读取");
-        if (!File.Exists(path)) return new(prefix + "   ·   未找到本地模型", item);
+        Caption prefix = T("OfficialRevision", rev[..8], item.DisplaySize);
+        if (path == null) return new(prefix + T("CannotReadModelConfig"));
+        if (!File.Exists(path)) return new(prefix + T("MissingLocalModel"), item);
         if (new FileInfo(path).Length == item.Size)
         {
             // A v2 pack's header includes the SHA-256 of each section. It identifies the build without a 34 GB scan.
@@ -128,13 +128,13 @@ internal sealed class ReleaseUpdates : IDisposable
             using var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, deadline.Token);
             var range = response.Content.Headers.ContentRange;
             if (response.StatusCode != HttpStatusCode.PartialContent || range?.From != 0 || range.To != header - 1 || range.Length != item.Size)
-                throw new IOException("下载源未返回指定的模型版本头。");
+                throw new IOException(T("ModelHeaderUnavailable"));
             using var stream = await response.Content.ReadAsStreamAsync(deadline.Token);
             await stream.ReadExactlyAsync(remote, deadline.Token);
-            if (!remote.AsSpan(0, 8).SequenceEqual("BASALTMF"u8)) throw new InvalidDataException("官方模型头无效。");
-            if (local.AsSpan().SequenceEqual(remote)) return new(prefix + "   ·   本地模型版本一致");
+            if (!remote.AsSpan(0, 8).SequenceEqual("BASALTMF"u8)) throw new InvalidDataException(T("InvalidHeader"));
+            if (local.AsSpan().SequenceEqual(remote)) return new(prefix + T("ModelMatches"));
         }
-        return new(prefix + "   ·   与本地包不同", item);
+        return new(prefix + T("ModelDiffers"), item);
     }
 
     internal async Task<string> DownloadAsync(ReleasePackage item, DownloadLimit limit, IProgress<TransferProgress> progress, CancellationToken ct)
@@ -146,7 +146,7 @@ internal sealed class ReleaseUpdates : IDisposable
             using var existing = File.OpenRead(target);
             progress.Report(new(item.Size, item.Size, true));
             if (existing.Length == item.Size && await MatchesAsync(existing, item, ct)) return target;
-            throw new IOException("下载目录里的同名文件未通过校验，请移开该文件后重试。");
+            throw new IOException(T("BadExistingFile"));
         }
         string partial = target + ".part";
         using (var file = new FileStream(partial, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None, 131072, true))
@@ -166,14 +166,14 @@ internal sealed class ReleaseUpdates : IDisposable
                 {
                     var range = response.Content.Headers.ContentRange;
                     if (range?.From != offset || range.To != item.Size - 1 || range.Length != item.Size)
-                        throw new InvalidDataException("下载源返回的续传区间与官方文件不一致。");
+                        throw new InvalidDataException(T("RangeMismatch"));
                 }
                 else if (response.StatusCode == HttpStatusCode.OK) offset = 0;
-                else throw new InvalidDataException("下载源未返回文件。");
+                else throw new InvalidDataException(T("NoFile"));
                 if (response.Content.Headers.ContentLength is long count && count != item.Size - offset)
-                    throw new InvalidDataException("响应大小与发布文件不符。");
+                    throw new InvalidDataException(T("SizeMismatch"));
                 if (new DriveInfo(Path.GetPathRoot(target)!).AvailableFreeSpace < item.Size - file.Length)
-                    throw new IOException("下载磁盘的可用空间不足。");
+                    throw new IOException(T("DiskFull"));
                 file.SetLength(offset);
                 file.Position = offset;
                 using var stream = await response.Content.ReadAsStreamAsync(inactivity.Token);
@@ -188,7 +188,7 @@ internal sealed class ReleaseUpdates : IDisposable
                     int n = await stream.ReadAsync(buffer.AsMemory(0, permitted), inactivity.Token);
                     if (n == 0) break;
                     pacer.Charge(n);
-                    if (file.Position + n > item.Size) throw new InvalidDataException("响应超过发布文件大小。");
+                    if (file.Position + n > item.Size) throw new InvalidDataException(T("ResponseTooLarge"));
                     await file.WriteAsync(buffer.AsMemory(0, n), ct);
                     if (update.ElapsedMilliseconds >= 750)
                     {
@@ -198,7 +198,7 @@ internal sealed class ReleaseUpdates : IDisposable
                         update.Restart();
                     }
                 }
-                if (file.Length != item.Size) throw new EndOfStreamException("下载提前结束，可继续下载。");
+                if (file.Length != item.Size) throw new EndOfStreamException(T("EarlyEnd"));
             }
             await file.FlushAsync(ct);
             progress.Report(new(item.Size, item.Size, true));
@@ -206,7 +206,7 @@ internal sealed class ReleaseUpdates : IDisposable
             if (!await MatchesAsync(file, item, ct))
             {
                 file.SetLength(0);
-                throw new InvalidDataException("SHA-256 校验失败，再次下载将从头开始。");
+                throw new InvalidDataException(T("ChecksumFailed"));
             }
         }
         ct.ThrowIfCancellationRequested();

@@ -9,7 +9,7 @@ namespace BasaltDesk;
 
 internal enum Phase { Offline, Opening, Loading, Ready, Working, Unloaded, Sleeping, Conflict, Unreachable, Failed }
 internal sealed record Snapshot(Phase Phase, bool Identified = false, int? Context = null, int? Active = null,
-    int? Queued = null, double? LastSpeed = null, double? Percent = null, string? Detail = null, long? Started = null);
+    int? Queued = null, double? LastSpeed = null, double? Percent = null, Caption? Detail = null, long? Started = null);
 
 internal sealed class BasaltApi : IDisposable
 {
@@ -28,16 +28,17 @@ internal sealed class BasaltApi : IDisposable
             timeout.CancelAfter(2300);
             using var response = await http.GetAsync(new Uri(url, "v1/status"), timeout.Token);
             if (!response.IsSuccessStatusCode) return new(ownListener ? Phase.Unreachable : Phase.Conflict,
-                Detail: $"状态接口返回 HTTP {(int)response.StatusCode}。");
+                Detail: T("StatusHttp", (int)response.StatusCode));
             var data = JsonNode.Parse(await response.Content.ReadAsStringAsync(timeout.Token)) as JsonObject;
             if (data?["service"]?.ToString() != "basalt") return new(Phase.Conflict);
             var model = (data["models"] as JsonArray)?.OfType<JsonObject>().FirstOrDefault(m =>
                 m["id"]?.ToString() == ModelConfig.Alias && m["owned_by"]?.ToString() == "basalt");
             if (model == null) return ownListener && data["model"] == null ? new(Phase.Opening) : new(Phase.Conflict);
             string? state = model["status"]?["value"]?.ToString();
-            if (state == "failed") return new(Phase.Failed, true, Detail: model["status"]?["error"]?.ToString());
+            if (state == "failed") return new(Phase.Failed, true,
+                Detail: model["status"]?["error"]?.ToString() is string error ? (Caption)error : (Caption?)null);
             if (data["model"]?.ToString() is string shown && shown != ModelConfig.Alias)
-                return new(Phase.Conflict, Detail: "此端口的当前模型与本控制台不同。");
+                return new(Phase.Conflict, Detail: T("WrongModel"));
             int? active = Int(data["concurrency"]?["running"]);
             int? queued = Int(data["concurrency"]?["queued"]);
             var phase = state switch
@@ -55,7 +56,7 @@ internal sealed class BasaltApi : IDisposable
         }
         catch (Exception ex) when (!cancel.IsCancellationRequested &&
             ex is HttpRequestException or JsonException or OperationCanceledException or InvalidOperationException)
-        { return new(ownListener ? Phase.Unreachable : Phase.Conflict, Detail: "无法读取状态接口。"); }
+        { return new(ownListener ? Phase.Unreachable : Phase.Conflict, Detail: T("StatusUnavailable")); }
     }
 
     internal async Task ChangeLoadAsync(Uri url, bool load, CancellationToken cancel)
@@ -65,13 +66,13 @@ internal sealed class BasaltApi : IDisposable
         using var response = await http.PostAsJsonAsync(new Uri(url, load ? "v1/load" : "v1/unload"),
             new { model = ModelConfig.Alias }, timeout.Token);
         if (response.StatusCode is HttpStatusCode.Conflict or HttpStatusCode.TooManyRequests)
-            throw new InvalidOperationException("有请求正在执行、排队或模型正在切换，请结束后再试。");
+            throw new InvalidOperationException(T("BusyModel"));
         var result = JsonNode.Parse(await response.Content.ReadAsStringAsync(timeout.Token));
         if (!response.IsSuccessStatusCode)
-            throw new IOException(result?["error"]?["message"]?.ToString() ?? $"引擎返回 HTTP {(int)response.StatusCode}。");
+            throw new IOException(result?["error"]?["message"]?.ToString() ?? T("EngineHttp", (int)response.StatusCode));
         string? status = result?["status"]?.ToString();
         if (load ? status != "loaded" : status is not ("unloaded" or "not loaded"))
-            throw new IOException($"引擎返回状态 {status ?? "未知"}。");
+            throw new IOException(T("EngineStatus", status is { } knownStatus ? (Caption)knownStatus : T("Unknown")));
     }
 
     internal async Task<(long Cursor, List<string> Lines)> LogsAsync(Uri url, long cursor, CancellationToken cancel)

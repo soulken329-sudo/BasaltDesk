@@ -3,6 +3,7 @@ using System.IO;
 using System.Net.Http;
 using System.Windows;
 using System.Windows.Input;
+using System.Windows.Controls;
 
 namespace BasaltDesk;
 
@@ -32,7 +33,7 @@ public partial class MainWindow
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
         {
             SpeedInput.Text = speedLimit.Display;
-            SpeedFeedback.Text = "未能读取已保存的限速，当前使用 20 MB/s。";
+            Write(SpeedFeedback, T("SpeedReadFailed"));
         }
         try
         {
@@ -41,7 +42,7 @@ public partial class MainWindow
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             UpdateProxy.Text = savedProxy;
-            UpdateCheckStatus.Text = "无法读取已保存的更新代理，请确认地址并点击保存。" + ex.Message;
+            Write(UpdateCheckStatus, T("ProxyReadFailed") + ex.Message);
             return;
         }
         UpdateProxy.Text = savedProxy;
@@ -61,8 +62,8 @@ public partial class MainWindow
     private void ShowSpeed()
     {
         SpeedInput.Text = speedLimit.Display;
-        string active = speedLimit.BytesPerSecond == 0 ? "当前不限速" : $"当前上限 {speedLimit.Display} MB/s";
-        SpeedFeedback.Text = $"{active}。可输入小数，0 为不限速，修改后点应用或按回车。";
+        Caption active = speedLimit.BytesPerSecond == 0 ? T("Unlimited") : T("CurrentLimit", speedLimit.Display);
+        Write(SpeedFeedback, T("LimitHelp", active));
     }
 
     private void SpeedKeyDown(object sender, KeyEventArgs e)
@@ -85,7 +86,7 @@ public partial class MainWindow
             speedLimit.Set(rate);
             ShowSpeed();
         }
-        catch (Exception ex) { SpeedFeedback.Text = ex.Message + " 当前上限仍为 " + speedLimit.Display + " MB/s。"; }
+        catch (Exception ex) { Write(SpeedFeedback, ex.Message + T("LimitUnchanged", speedLimit.Display)); }
     }
 
     private async Task CheckUpdatesAsync(bool manual)
@@ -96,7 +97,7 @@ public partial class MainWindow
         string address = manual ? UpdateProxy.Text.Trim() : savedProxy;
         if (installPackage != null && !EngineInstaller.OnDisk(installPackage)) installPackage = null;
         engineUpdate = modelUpdate = null;
-        NavUpdates.Content = "版本更新";
+        Write(NavUpdates, T("Updates"));
         UpdateControls();
         try
         {
@@ -109,14 +110,14 @@ public partial class MainWindow
                 File.Move(temp, ReleaseUpdates.ProxyFile, true);
                 savedProxy = address;
             }
-            UpdateCheckStatus.Text = "正通过 " + address + " 检查更新…";
-            EngineUpdateText.Text = "正在检查 GitHub 稳定版…";
-            ModelUpdateText.Text = "正在检查 Hugging Face 模型包…";
+            Write(UpdateCheckStatus, T("CheckingVia", address));
+            Write(EngineUpdateText, T("CheckingGitHub"));
+            Write(ModelUpdateText, T("CheckingHF"));
             string? installed = null;
             try { installed = await ReleaseUpdates.InstalledEngineAsync(ct); }
             catch (Exception) when (!ct.IsCancellationRequested) { }
             ct.ThrowIfCancellationRequested();
-            EngineVersionText.Text = "BASALT ENGINE  /  " + (installed ?? "版本未知");
+            Write(EngineVersionText, "BASALT ENGINE  /  " + (installed is { } tag ? (Caption)tag : T("UnknownVersion")));
             var engine = ReadSourceAsync(() => remote.EngineAsync(installed, ct), ct);
             var model = ReadSourceAsync(() => remote.ModelAsync(config?.ModelPath, ct), ct);
             await Task.WhenAll(engine, model);
@@ -129,18 +130,19 @@ public partial class MainWindow
             }
             if (installPackage != null && Version.TryParse(installed?.TrimStart('v'), out var current)
                 && Version.Parse(EngineInstaller.Tag(installPackage)[1..]) <= current) installPackage = null;
-            EngineUpdateText.Text = engineUpdate.Text;
-            ModelUpdateText.Text = modelUpdate.Text;
+            Write(EngineUpdateText, engineUpdate.Text);
+            Write(ModelUpdateText, modelUpdate.Text);
             int count = (engineUpdate.Download != null ? 1 : 0) + (modelUpdate.Download != null ? 1 : 0);
-            NavUpdates.Content = count > 0 ? $"版本更新 · {count}" : "版本更新";
-            string result = engineOk && modelOk ? "已完成检查" : "部分来源未能检查，请确认代理后重试";
-            UpdateCheckStatus.Text = $"{DateTime.Now:MM-dd HH:mm}   {result}   ·   {address}";
+            Write(NavUpdates, count > 0 ? T("UpdateCount", count) : T("Updates"));
+            Caption result = engineOk && modelOk ? T("CheckComplete") : T("CheckPartial");
+            Write(UpdateCheckStatus, $"{DateTime.Now:MM-dd HH:mm}   " + result + "   ·   " + address);
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
         catch (Exception ex)
         {
-            EngineUpdateText.Text = ModelUpdateText.Text = "尚未取得版本信息";
-            UpdateCheckStatus.Text = ex.Message;
+            Write(EngineUpdateText, T("NoReleaseInfo"));
+            Write(ModelUpdateText, T("NoReleaseInfo"));
+            Write(UpdateCheckStatus, ex.Message);
         }
         finally { checking = false; UpdateControls(); }
     }
@@ -150,15 +152,15 @@ public partial class MainWindow
         try { return (await read(), true); }
         catch (Exception ex) when (!ct.IsCancellationRequested)
         {
-            return (new UpdateItem("检查失败 · " + NetworkError(ex)), false);
+            return (new UpdateItem(T("CheckFailed") + NetworkError(ex)), false);
         }
     }
 
-    private static string NetworkError(Exception ex) => ex switch
+    private static Caption NetworkError(Exception ex) => ex switch
     {
-        OperationCanceledException => "代理连接或传输超时，请重试。",
-        HttpRequestException { StatusCode: { } code } => $"远端返回 HTTP {(int)code}，请检查代理或稍后重试。",
-        HttpRequestException => "无法通过指定代理连接，请检查代理地址和代理程序。",
+        OperationCanceledException => T("ProxyTimeout"),
+        HttpRequestException { StatusCode: { } code } => T("RemoteHttp", (int)code),
+        HttpRequestException => T("ProxyUnreachable"),
         _ => ex.Message
     };
 
@@ -169,8 +171,8 @@ public partial class MainWindow
         SpeedInput.IsEnabled = ApplySpeed.IsEnabled = !installing;
         DownloadEngine.IsEnabled = idle && engineUpdate?.Download != null;
         DownloadModel.IsEnabled = idle && modelUpdate?.Download != null;
-        DownloadEngine.Content = engineUpdate?.Download is { } e ? $"下载引擎 · {e.DisplaySize}" : "下载引擎";
-        DownloadModel.Content = modelUpdate?.Download is { } m ? $"下载模型 · {m.DisplaySize}" : "下载模型";
+        Write(DownloadEngine, engineUpdate?.Download is { } e ? T("DownloadEngineSize", e.DisplaySize) : T("DownloadEngine"));
+        Write(DownloadModel, modelUpdate?.Download is { } m ? T("DownloadModelSize", m.DisplaySize) : T("DownloadModel"));
         DownloadEngine.Visibility = installPackage != null && installPackage == engineUpdate?.Download ? Visibility.Collapsed : Visibility.Visible;
         UpdateInstallControl();
     }
@@ -181,10 +183,10 @@ public partial class MainWindow
         InstallEngine.Visibility = InstallHint.Visibility = available ? Visibility.Visible : Visibility.Collapsed;
         if (!available) return;
         bool offline = job == null && checkedPort && snapshot.Phase is Phase.Offline or Phase.Failed;
-        InstallEngine.Content = installing ? "正在安装…" : "安装 " + EngineInstaller.Tag(installPackage!);
+        Write(InstallEngine, installing ? T("Installing") : T("InstallVersion") + EngineInstaller.Tag(installPackage!));
         InstallEngine.IsEnabled = offline && !checking && !installing && !acting && !exiting && transferCancel == null;
-        InstallHint.Text = installing ? "安装成功后，控制台和启动脚本会使用新版引擎。" :
-            offline ? "安装包已就绪。安装前会重新校验文件，并保留上一版引擎。" : "安装包已就绪，请先停止模型服务再安装。";
+        Write(InstallHint, installing ? T("InstallerBusy") :
+            offline ? T("InstallerReady") : T("StopToInstall"));
     }
 
     private async void InstallEngineClick(object sender, RoutedEventArgs e)
@@ -193,30 +195,36 @@ public partial class MainWindow
         if (!EngineInstaller.OnDisk(package))
         {
             installPackage = null;
-            TransferText.Text = "安装包已移走或大小有变化，请重新下载引擎。";
+            Write(TransferText, T("PackageMoved"));
             await CheckUpdatesAsync(false);
             return;
         }
-        if (job != null || Endpoint is not { } endpoint) { TransferText.Text = "请先停止模型服务，并确认配置可用。"; return; }
+        if (job != null || Endpoint is not { } endpoint) { Write(TransferText, T("StopAndCheckConfig")); return; }
         void CheckIdle()
         {
-            if (LocalPort.Listener(endpoint) != null) throw new IOException($"端口 {endpoint.Port} 正在使用，请先停止模型服务再安装。");
+            if (LocalPort.Listener(endpoint) != null) throw new IOException(T("InstallPortBusy", endpoint.Port));
         }
         installing = true;
         UpdateControls();
         Render();
         try
         {
-            var progress = new Progress<string>(s => { if (installing) TransferText.Text = s; });
+            var progress = new Progress<Caption>(s => { if (installing) Write(TransferText, s); });
             await Task.Run(() => EngineInstaller.InstallAsync(package, savedProxy, speedLimit, CheckIdle, progress, lifetime.Token));
             string version = EngineInstaller.Tag(package);
             installPackage = null;
             engineUpdate = null;
-            EngineVersionText.Text = "BASALT ENGINE  /  " + version;
-            TransferText.Text = $"已安装 {version}，下次启动服务即使用新版。";
-            AddEvent(TransferText.Text);
+            Write(EngineVersionText, "BASALT ENGINE  /  " + version);
+            var message = T("InstalledVersion", version);
+            Write(TransferText, message);
+            AddEvent(message);
         }
-        catch (Exception ex) { TransferText.Text = "安装未完成 · " + ex.Message; AddEvent(TransferText.Text); }
+        catch (Exception ex)
+        {
+            var message = T("InstallFailed") + ex.Message;
+            Write(TransferText, message);
+            AddEvent(message);
+        }
         finally { installing = false; UpdateControls(); Render(); }
         if (installPackage == null) await CheckUpdatesAsync(false);
     }
@@ -226,7 +234,7 @@ public partial class MainWindow
         if (checking || transferCancel != null || installing || exiting) return;
         var package = (sender == DownloadEngine ? engineUpdate : modelUpdate)?.Download;
         if (package == null) return;
-        if (UpdateProxy.Text.Trim() != savedProxy) { UpdateCheckStatus.Text = "代理地址已编辑，请先点击「保存并检查」。"; return; }
+        if (UpdateProxy.Text.Trim() != savedProxy) { Write(UpdateCheckStatus, T("UnsavedProxy")); return; }
         transferTask = TransferAsync(package);
         await transferTask;
     }
@@ -239,7 +247,7 @@ public partial class MainWindow
         PauseTransfer.Visibility = TransferBar.Visibility = Visibility.Visible;
         PauseTransfer.IsEnabled = true;
         TransferBar.Value = 0;
-        TransferText.Text = $"正通过 {savedProxy} 下载 {package.Name}…";
+        Write(TransferText, T("DownloadVia", savedProxy, package.Name));
         try
         {
             using var remote = new ReleaseUpdates(savedProxy);
@@ -247,9 +255,9 @@ public partial class MainWindow
             {
                 if (transferCancel != cancel) return;
                 TransferBar.Value = 100d * p.Bytes / p.Total;
-                TransferText.Text = p.Verifying ? $"{package.Name}   ·   正在校验 SHA-256…" :
+                Write(TransferText, p.Verifying ? T("CheckingHash", package.Name) :
                     $"{package.Name}   ·   {TransferBar.Value:0.0}%   ·   {p.Bytes / 1048576d:N1} / {p.Total / 1048576d:N1} MiB"
-                    + (p.SpeedMBps is double speed ? $"   ·   {speed:0.##} MB/s" : "");
+                    + (p.SpeedMBps is double speed ? $"   ·   {speed:0.##} MB/s" : ""));
             });
             string path = await Task.Run(() => remote.DownloadAsync(package, speedLimit, progress, cancel.Token));
             if (package == engineUpdate?.Download)
@@ -257,15 +265,15 @@ public partial class MainWindow
                 installPackage = package;
                 EngineInstaller.Remember(package);
             }
-            TransferText.Text = "下载完成，SHA-256 校验通过。" + Environment.NewLine + path;
+            Write(TransferText, T("DownloadVerified") + Environment.NewLine + path);
             TransferBar.Value = 100;
-            AddEvent("更新包已通过校验：" + package.Name);
+            AddEvent(T("VerifiedPackage") + package.Name);
         }
         catch (OperationCanceledException) when (cancel.IsCancellationRequested)
         {
-            TransferText.Text = "下载已暂停。再次点击下载按钮可继续。";
+            Write(TransferText, T("DownloadPaused"));
         }
-        catch (Exception ex) { TransferText.Text = "下载未完成 · " + NetworkError(ex); }
+        catch (Exception ex) { Write(TransferText, T("DownloadFailed") + NetworkError(ex)); }
         finally
         {
             transferCancel = null;
@@ -287,6 +295,6 @@ public partial class MainWindow
             Directory.CreateDirectory(ReleaseUpdates.DownloadRoot);
             Process.Start(new ProcessStartInfo(ReleaseUpdates.DownloadRoot) { UseShellExecute = true });
         }
-        catch (Exception ex) { TransferText.Text = ex.Message; }
+        catch (Exception ex) { Write(TransferText, ex.Message); }
     }
 }

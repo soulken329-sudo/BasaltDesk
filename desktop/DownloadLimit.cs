@@ -14,7 +14,7 @@ internal sealed class DownloadLimit
     {
         if (!decimal.TryParse(text.Trim(), NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var mb)
             || mb < 0 || mb > long.MaxValue / 1_000_000m || decimal.Truncate(mb * 1_000_000m) != mb * 1_000_000m)
-            throw new ArgumentException("请输入非负的 MB/s 数值，最多保留六位小数。0 表示不限速。");
+            throw new ArgumentException(T("InvalidLimit"));
         return (long)(mb * 1_000_000m);
     }
 }

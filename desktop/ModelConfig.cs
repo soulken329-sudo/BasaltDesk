@@ -7,7 +7,7 @@ using System.Text.Json.Nodes;
 
 namespace BasaltDesk;
 
-internal sealed record Field(string Key, string Label, string Unit, decimal Min, decimal Max, bool Fraction = false);
+internal sealed record Field(string Key, Caption Label, Caption Unit, decimal Min, decimal Max, bool Fraction = false);
 
 internal sealed class ModelConfig
 {
@@ -24,7 +24,7 @@ internal sealed class ModelConfig
         {
             if (!File.Exists(EngineSelection)) return "v0.7.0";
             string tag = File.ReadAllText(EngineSelection).Trim();
-            if (!EngineInstaller.IsReleaseTag(tag)) throw new InvalidDataException("当前引擎版本记录无效。");
+            if (!EngineInstaller.IsReleaseTag(tag)) throw new InvalidDataException(T("InvalidVersion"));
             return tag;
         }
     }
@@ -33,13 +33,13 @@ internal sealed class ModelConfig
     internal static readonly string ConfigPath = Path.Combine(Root, ConfigName);
     internal static readonly string BootLog = Path.Combine(Root, "logs", "basalt-desktop-start.log");
     internal static readonly Field[] Fields = [
-        new("max-context", "上下文窗口", "tokens", 1, 1048576),
-        new("reasoning-budget-tokens", "默认思考预算", "tokens", 0, int.MaxValue),
-        new("max-running", "并发请求上限", "个", 1, 64),
-        new("resident-budget-gib", "专家驻留内存", "GiB", 0, int.MaxValue, true),
-        new("ram-reserve-mib", "系统内存预留", "MiB", 0, int.MaxValue),
-        new("vram-reserve-mib", "显存预留", "MiB", 256, int.MaxValue),
-        new("idle-unload", "空闲卸载时间", "秒", 0, int.MaxValue)
+        new("max-context", T("ContextWindow"), "tokens", 1, 1048576),
+        new("reasoning-budget-tokens", T("ThinkingBudget"), "tokens", 0, int.MaxValue),
+        new("max-running", T("MaxRequests"), T("CountUnit"), 1, 64),
+        new("resident-budget-gib", T("ExpertMemory"), "GiB", 0, int.MaxValue, true),
+        new("ram-reserve-mib", T("RamReserve"), "MiB", 0, int.MaxValue),
+        new("vram-reserve-mib", T("VramReserve"), "MiB", 256, int.MaxValue),
+        new("idle-unload", T("IdleUnload"), T("Seconds"), 0, int.MaxValue)
     ];
 
     private byte[] source;
@@ -60,21 +60,21 @@ internal sealed class ModelConfig
         var host = server?["host"]?.GetValue<string>() ?? "127.0.0.1";
         host = host switch { "0.0.0.0" or "localhost" => "127.0.0.1", "::" => "::1", _ => host };
         if (!IPAddress.TryParse(host, out var ip) || !IPAddress.IsLoopback(ip))
-            throw new InvalidDataException("此控制台只连接本机监听地址，请检查 server.host。");
+            throw new InvalidDataException(T("LoopbackOnly"));
         Endpoint = new UriBuilder("http", host, server?["port"]?.GetValue<int>() ?? 8080).Uri;
-        if (string.IsNullOrWhiteSpace(Value("model"))) throw new InvalidDataException("配置缺少模型文件路径。");
+        if (string.IsNullOrWhiteSpace(Value("model"))) throw new InvalidDataException(T("MissingModelPath"));
     }
 
     private static JsonObject FindEntry(JsonObject doc) => (doc["models"] as JsonArray)?.OfType<JsonObject>()
         .FirstOrDefault(m => m["alias"]?.GetValue<string>() == Alias)
-        ?? throw new InvalidDataException($"配置中找不到模型 {Alias}。");
+        ?? throw new InvalidDataException(T("MissingAlias", Alias));
 
     internal static ModelConfig Read(string? path = null)
     {
         path ??= ConfigPath;
         var bytes = File.ReadAllBytes(path);
         using var stream = new MemoryStream(bytes);
-        var document = JsonNode.Parse(stream)?.AsObject() ?? throw new InvalidDataException("配置文件为空。");
+        var document = JsonNode.Parse(stream)?.AsObject() ?? throw new InvalidDataException(T("EmptyConfig"));
         return new ModelConfig(path, bytes, document);
     }
 
@@ -109,9 +109,9 @@ internal sealed class ModelConfig
             if (input.Length == 0) { entry.Remove(field.Key); continue; }
             if (!decimal.TryParse(input, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var n)
                 || n < field.Min || n > field.Max || (!field.Fraction && decimal.Truncate(n) != n))
-                throw new ArgumentException($"{field.Label}需要填入 {field.Min:N0} 至 {field.Max:N0} 之间的{(field.Fraction ? "数值" : "整数")}。");
+                throw new ArgumentException(T("InvalidRange", field.Label, field.Min, field.Max, (field.Fraction ? T("Number") : T("Integer"))));
             if (field.Key == "resident-budget-gib" && n <= 0)
-                throw new ArgumentException("专家驻留内存需要大于 0 GiB，留空可按可用内存自动分配。");
+                throw new ArgumentException(T("InvalidBudget"));
             entry[field.Key] = field.Fraction ? JsonValue.Create(n) : JsonValue.Create((int)n);
         }
         if (fit != Fit) entry["fit-max-tokens"] = fit;
@@ -119,7 +119,7 @@ internal sealed class ModelConfig
         using var current = new MemoryStream();
         guard.CopyTo(current);
         if (!source.AsSpan().SequenceEqual(current.ToArray()))
-            throw new IOException("配置文件已被其他程序修改。请重新读取，然后再编辑。");
+            throw new IOException(T("ConfigChanged"));
         if (JsonNode.DeepEquals(document, next)) return false;
         string json = next.ToJsonString(new JsonSerializerOptions { WriteIndented = true });
         string oldText = Encoding.UTF8.GetString(source);
