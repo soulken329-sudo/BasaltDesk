@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <PlatformTarget>x64</PlatformTarget>
+    <ApplicationIcon>..\qwen4-basalt.ico</ApplicationIcon>
+    <AssemblyName>BasaltDesk</AssemblyName>
+    <Product>Basalt 本地模型控制台</Product>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="prepare_engine.py" LogicalName="BasaltDesk.prepare_engine.py"/>
+  </ItemGroup>
+</Project>

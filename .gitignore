@@ -1,0 +1,16 @@
+**/bin/
+**/obj/
+.vs/
+*.user
+*.suo
+__pycache__/
+.venv/
+/artifacts/
+/downloads/
+/engine/
+/models/
+/runtime/
+/logs/
+/basalt_config*.json
+/.basalt-desktop-*.json
+/qwen4-basalt-preview.png
